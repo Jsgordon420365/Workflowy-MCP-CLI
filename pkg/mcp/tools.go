@@ -158,7 +158,7 @@ func (b ToolBuilder) validateWriteTarget(ctx context.Context, targetID, operatio
 	}
 	return b.validateAccessWithRetry(ctx, resolvedID, b.writeRootID, operation, "target", "write_root", method,
 		func(items []*workflowy.Item) error {
-			return workflowy.ValidateWriteAccess(items, b.writeRootID, resolvedID, operation)
+			return workflowy.ValidateWriteTargetAccess(items, b.writeRootID, resolvedID, operation)
 		},
 	)
 }
@@ -1254,7 +1254,7 @@ func (b ToolBuilder) buildReplaceTool() mcpserver.ServerTool {
 			if err := b.validateReadTarget(ctx, parentID, "replace", method); err != nil {
 				return mcptypes.NewToolResultError(err.Error()), nil
 			}
-			if err := b.validateWriteTarget(ctx, parentID, "replace", method); err != nil {
+			if err := b.validateWriteParent(ctx, parentID, "replace", method); err != nil {
 				return mcptypes.NewToolResultError(err.Error()), nil
 			}
 
@@ -1380,7 +1380,7 @@ func (b ToolBuilder) buildTransformTool() mcpserver.ServerTool {
 			if err := b.validateReadTarget(ctx, itemID, "transform", method); err != nil {
 				return mcptypes.NewToolResultError(err.Error()), nil
 			}
-			if err := b.validateWriteTarget(ctx, itemID, "transform", method); err != nil {
+			if err := b.validateWriteParent(ctx, itemID, "transform", method); err != nil {
 				return mcptypes.NewToolResultError(err.Error()), nil
 			}
 

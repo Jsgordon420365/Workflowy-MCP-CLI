@@ -54,12 +54,13 @@ func (g *WriteGuard) IsRestricted() bool {
 	return workflowy.IsWriteRestricted(g.writeRootID)
 }
 
-// ValidateTarget checks if targetID is within the write-root scope
+// ValidateTarget checks if targetID is within the write-root scope.
+// The write-root node itself is not a valid target — writes must go to descendants only.
 func (g *WriteGuard) ValidateTarget(targetID, operation string) error {
 	if !g.IsRestricted() {
 		return nil
 	}
-	return workflowy.ValidateWriteAccess(g.tree, g.writeRootID, targetID, operation)
+	return workflowy.ValidateWriteTargetAccess(g.tree, g.writeRootID, targetID, operation)
 }
 
 // ValidateParent checks if parentID is within the write-root scope (for create/move)

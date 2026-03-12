@@ -174,7 +174,20 @@ func ValidateAccess(items []*Item, rootID, targetID, rootLabel, operation string
 }
 
 // ValidateWriteAccess returns an error if targetID is not within writeRootID scope.
+// The root node itself is allowed as a target (used when validating parent IDs for create/move).
 func ValidateWriteAccess(items []*Item, writeRootID, targetID, operation string) error {
+	return ValidateAccess(items, writeRootID, targetID, "write-root", operation)
+}
+
+// ValidateWriteTargetAccess is like ValidateWriteAccess but rejects the root node itself.
+// Use this when validating the target of an update/delete — writes must go beneath the root.
+func ValidateWriteTargetAccess(items []*Item, writeRootID, targetID, operation string) error {
+	if !IsRestricted(writeRootID) {
+		return nil
+	}
+	if writeRootID == targetID {
+		return fmt.Errorf("%s denied: cannot write to write-root %s itself, only to its descendants", operation, writeRootID)
+	}
 	return ValidateAccess(items, writeRootID, targetID, "write-root", operation)
 }
 

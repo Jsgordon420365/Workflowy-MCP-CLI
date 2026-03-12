@@ -1,4 +1,7 @@
 /workflowy
 /dist
+*.exe
+*.exe~
 .mcpregistry_github_token
 .mcpregistry_registry_token
+.claude/settings.local.json
